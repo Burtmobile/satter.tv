@@ -216,7 +216,7 @@
 <body>
   <div class="wrap">
     <h1>Bezoekersparkeren Almelo</h1>
-    <p class="subtitle">Gegevens snel kopiëren en direct het gemeentelijk portaal openen.</p>
+    <p class="subtitle">Kenteken kopiëren en direct doorsturen naar het gemeentelijk portaal.</p>
 
     <div class="card">
       <div class="card-title">Inloggegevens</div>
@@ -251,11 +251,11 @@
         />
       </div>
       <div class="plate-actions">
-        <button class="btn" type="button" onclick="copyPlate()">Kopieer kenteken</button>
+        <button class="btn" type="button" onclick="copyPlateAndGo()">Kopieer &amp; open portaal</button>
         <button class="btn btn-sm" type="button" onclick="clearPlate()">Wissen</button>
       </div>
       <div id="recentSection" style="display:none; margin-top:12px;">
-        <div class="cred-label">Laatst gebruikt:</div>
+        <div class="cred-label">Laatst gebruikt (tik om te kopiëren en te openen):</div>
         <div class="history-list" id="recentList"></div>
       </div>
       <div class="status" id="statusMsg"></div>
@@ -264,16 +264,122 @@
     <a
       class="btn btn-full"
       href="https://parkeren.almelo.nl/dvsportal"
-      target="_blank"
-      rel="noopener noreferrer"
     >
-      Open parkeren.almelo.nl/dvsportal
+      Alleen portaal openen
     </a>
   </div>
 
   <script>
+    const PORTAL_URL = "https://parkeren.almelo.nl/dvsportal";
     const STORAGE_KEY = "almelo_recent_plates_v1";
     const inputEl = document.getElementById("kentekenInput");
     const statusEl = document.getElementById("statusMsg");
+    let redirectTimer = null;
 
-    function set
+    function setStatus(msg) {
+      statusEl.textContent = msg;
+    }
+
+    async function copyText(text, okMsg) {
+      try {
+        await navigator.clipboard.writeText(text);
+        setStatus(okMsg);
+        return true;
+      } catch {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        setStatus(okMsg);
+        return true;
+      }
+    }
+
+    function normalizePlate(raw) {
+      return raw.toUpperCase().replace(/[^A-Z0-9-]/g, "").trim();
+    }
+
+    function loadRecent() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+      } catch {
+        return [];
+      }
+    }
+
+    function saveRecent(plate) {
+      if (!plate) return;
+      const list = [plate, ...loadRecent().filter((p) => p !== plate)].slice(0, 5);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      renderRecent();
+    }
+
+    function goToPortal() {
+      clearTimeout(redirectTimer);
+      redirectTimer = setTimeout(() => {
+        window.location.href = PORTAL_URL;
+      }, 700);
+    }
+
+    async function triggerPlateFlow(plate) {
+      const clean = normalizePlate(plate);
+      inputEl.value = clean;
+      if (!clean) {
+        setStatus("Vul eerst een kenteken in");
+        return;
+      }
+      saveRecent(clean);
+      await copyText(clean, `Kenteken ${clean} gekopieerd — portaal opent...`);
+      goToPortal();
+    }
+
+    function renderRecent() {
+      const list = loadRecent();
+      const sec = document.getElementById("recentSection");
+      const wrap = document.getElementById("recentList");
+      wrap.innerHTML = "";
+      if (!list.length) {
+        sec.style.display = "none";
+        return;
+      }
+      sec.style.display = "block";
+      list.forEach((plate) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = plate;
+        btn.onclick = () => triggerPlateFlow(plate);
+        wrap.appendChild(btn);
+      });
+    }
+
+    function copyPlateAndGo() {
+      triggerPlateFlow(inputEl.value);
+    }
+
+    function clearPlate() {
+      clearTimeout(redirectTimer);
+      inputEl.value = "";
+      inputEl.focus();
+      setStatus("");
+    }
+
+    inputEl.addEventListener("input", () => {
+      const pos = inputEl.selectionStart;
+      inputEl.value = inputEl.value.toUpperCase();
+      if (pos !== null) inputEl.setSelectionRange(pos, pos);
+    });
+
+    inputEl.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        copyPlateAndGo();
+      }
+    });
+
+    renderRecent();
+  </script>
+</body>
+</html>
