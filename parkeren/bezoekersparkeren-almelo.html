@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Visite Parkeren" />
+  <title>Bezoekersparkeren Almelo</title>
+  <style>
+    :root {
+      --bg: #f3f5f8;
+      --card: #ffffff;
+      --text: #18202c;
+      --muted: #5b6778;
+      --accent: #0f52ba;
+      --accent-hover: #0b3f8f;
+      --border: #dfe4ec;
+      --plate-yellow: #f7c600;
+      --plate-border: #1a1a1a;
+      --plate-blue: #003399;
+      --ok: #157347;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 20px 14px 40px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 480px;
+      margin: 0 auto;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 1.4rem;
+    }
+
+    .subtitle {
+      margin: 0 0 18px;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin: 0 0 12px;
+    }
+
+    .cred-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .cred-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .cred-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .cred-val {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .btn {
+      appearance: none;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      background: var(--accent);
+      color: #fff;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 0.85rem;
+      border-radius: 8px;
+      background: #eef3fb;
+      color: var(--accent);
+    }
+
+    .btn-sm:hover {
+      background: #dce7fa;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 14px 16px;
+      font-size: 1.05rem;
+      text-align: center;
+      text-decoration: none;
+      display: block;
+    }
+
+    .plate-box {
+      display: flex;
+      align-items: stretch;
+      background: var(--plate-yellow);
+      border: 2.5px solid var(--plate-border);
+      border-radius: 9px;
+      overflow: hidden;
+      margin-bottom: 12px;
+    }
+
+    .plate-eu {
+      background: var(--plate-blue);
+      color: #fff;
+      width: 34px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .plate-input {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--plate-border);
+      font-size: 1.5rem;
+      font-weight: 800;
+      text-align: center;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    .plate-actions {
+      display: flex;
+      gap: 8px;
+    }
+
+    .plate-actions .btn {
+      flex: 1;
+    }
+
+    .status {
+      min-height: 20px;
+      margin-top: 10px;
+      font-size: 0.88rem;
+      color: var(--ok);
+      font-weight: 600;
+    }
+
+    .history-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: #f0f2f6;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .chip:hover {
+      background: #e4e8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Bezoekersparkeren Almelo</h1>
+    <p class="subtitle">Gegevens snel kopiëren en direct het gemeentelijk portaal openen.</p>
+
+    <div class="card">
+      <div class="card-title">Inloggegevens</div>
+      <div class="cred-row">
+        <div>
+          <div class="cred-label">Meldnummer</div>
+          <div class="cred-val" id="meldnummer">232157</div>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="copyText('232157', 'Meldnummer gekopieerd')">Kopieer</button>
+      </div>
+      <div class="cred-row">
+        <div>
+          <div class="cred-label">Pincode</div>
+          <div class="cred-val" id="pincode">9596</div>
+        </div>
+        <button class="btn btn-sm" type="button" onclick="copyText('9596', 'Pincode gekopieerd')">Kopieer</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Kenteken bezoeker</div>
+      <div class="plate-box">
+        <div class="plate-eu">NL</div>
+        <input
+          id="kentekenInput"
+          class="plate-input"
+          type="text"
+          placeholder="AB-123-C"
+          autocomplete="off"
+          autocapitalize="characters"
+          spellcheck="false"
+        />
+      </div>
+      <div class="plate-actions">
+        <button class="btn" type="button" onclick="copyPlate()">Kopieer kenteken</button>
+        <button class="btn btn-sm" type="button" onclick="clearPlate()">Wissen</button>
+      </div>
+      <div id="recentSection" style="display:none; margin-top:12px;">
+        <div class="cred-label">Laatst gebruikt:</div>
+        <div class="history-list" id="recentList"></div>
+      </div>
+      <div class="status" id="statusMsg"></div>
+    </div>
+
+    <a
+      class="btn btn-full"
+      href="https://parkeren.almelo.nl/dvsportal"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      Open parkeren.almelo.nl/dvsportal
+    </a>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "almelo_recent_plates_v1";
+    const inputEl = document.getElementById("kentekenInput");
+    const statusEl = document.getElementById("statusMsg");
+
+    function set
