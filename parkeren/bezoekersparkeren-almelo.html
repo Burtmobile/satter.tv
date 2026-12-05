@@ -27,7 +27,7 @@
 
     body {
       margin: 0;
-      padding: 20px 14px 40px;
+      padding: 18px 14px 40px;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background: var(--bg);
       color: var(--text);
@@ -41,63 +41,66 @@
 
     h1 {
       margin: 0 0 4px;
-      font-size: 1.4rem;
+      font-size: 1.35rem;
     }
 
     .subtitle {
-      margin: 0 0 18px;
+      margin: 0 0 14px;
       color: var(--muted);
-      font-size: 0.95rem;
+      font-size: 0.92rem;
     }
 
     .card {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 16px;
+      padding: 15px;
       margin-bottom: 14px;
       box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
     }
 
     .card-title {
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.04em;
       color: var(--muted);
-      margin: 0 0 12px;
+      margin: 0 0 10px;
     }
 
-    .cred-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
+    .cred-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
-      padding: 10px 0;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
     }
 
-    .cred-row:last-child {
-      border-bottom: none;
-      padding-bottom: 0;
+    .cred-box {
+      background: #f7f9fc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
     }
 
     .cred-label {
-      font-size: 0.85rem;
+      font-size: 0.8rem;
       color: var(--muted);
+      margin-bottom: 2px;
     }
 
     .cred-val {
-      font-size: 1.15rem;
-      font-weight: 700;
+      font-size: 1.35rem;
+      font-weight: 800;
       font-variant-numeric: tabular-nums;
+      letter-spacing: 0.03em;
+      margin-bottom: 8px;
     }
 
     .btn {
       appearance: none;
       border: none;
       border-radius: 10px;
-      padding: 10px 14px;
+      padding: 11px 14px;
       font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
@@ -115,15 +118,26 @@
     }
 
     .btn-sm {
-      padding: 7px 12px;
-      font-size: 0.85rem;
+      padding: 6px 10px;
+      font-size: 0.82rem;
       border-radius: 8px;
-      background: #eef3fb;
+      background: #e8effa;
       color: var(--accent);
+      width: 100%;
     }
 
     .btn-sm:hover {
-      background: #dce7fa;
+      background: #d8e5f8;
+    }
+
+    .btn-secondary {
+      background: #eef2f7;
+      color: var(--text);
+      width: 100%;
+    }
+
+    .btn-secondary:hover {
+      background: #e1e7f0;
     }
 
     .btn-full {
@@ -176,10 +190,21 @@
     .plate-actions {
       display: flex;
       gap: 8px;
+      margin-bottom: 8px;
     }
 
     .plate-actions .btn {
       flex: 1;
+    }
+
+    .plate-actions .btn-clear {
+      flex: 0 0 auto;
+      background: #eef2f7;
+      color: var(--text);
+    }
+
+    .plate-actions .btn-clear:hover {
+      background: #e1e7f0;
     }
 
     .status {
@@ -216,24 +241,25 @@
 <body>
   <div class="wrap">
     <h1>Bezoekersparkeren Almelo</h1>
-    <p class="subtitle">Kenteken kopiëren en direct doorsturen naar het gemeentelijk portaal.</p>
+    <p class="subtitle">Meldnummer, pincode en kenteken in één keer paraat en doorsturen.</p>
 
     <div class="card">
-      <div class="card-title">Inloggegevens</div>
-      <div class="cred-row">
-        <div>
+      <div class="card-title">Inloggegevens Almelo</div>
+      <div class="cred-grid">
+        <div class="cred-box">
           <div class="cred-label">Meldnummer</div>
           <div class="cred-val" id="meldnummer">232157</div>
+          <button class="btn btn-sm" type="button" onclick="copyText('232157', 'Meldnummer 232157 gekopieerd')">Kopieer nr.</button>
         </div>
-        <button class="btn btn-sm" type="button" onclick="copyText('232157', 'Meldnummer gekopieerd')">Kopieer</button>
-      </div>
-      <div class="cred-row">
-        <div>
+        <div class="cred-box">
           <div class="cred-label">Pincode</div>
           <div class="cred-val" id="pincode">9596</div>
+          <button class="btn btn-sm" type="button" onclick="copyText('9596', 'Pincode 9596 gekopieerd')">Kopieer pin</button>
         </div>
-        <button class="btn btn-sm" type="button" onclick="copyText('9596', 'Pincode gekopieerd')">Kopieer</button>
       </div>
+      <button class="btn btn-secondary" type="button" onclick="copyText('Meldnr: 232157 | Pin: 9596', 'Meldnummer en pincode gekopieerd')">
+        Kopieer meldnummer &amp; pincode
+      </button>
     </div>
 
     <div class="card">
@@ -251,11 +277,14 @@
         />
       </div>
       <div class="plate-actions">
-        <button class="btn" type="button" onclick="copyPlateAndGo()">Kopieer &amp; open portaal</button>
-        <button class="btn btn-sm" type="button" onclick="clearPlate()">Wissen</button>
+        <button class="btn" type="button" onclick="copyAllAndGo()">Kopieer alles &amp; open portaal</button>
+        <button class="btn btn-clear" type="button" onclick="clearPlate()">Wissen</button>
       </div>
+      <button class="btn btn-secondary" type="button" onclick="copyPlateOnly()">
+        Alleen kenteken kopiëren
+      </button>
       <div id="recentSection" style="display:none; margin-top:12px;">
-        <div class="cred-label">Laatst gebruikt (tik om te kopiëren en te openen):</div>
+        <div class="cred-label">Laatst gebruikt (tik om alles te kopiëren en te openen):</div>
         <div class="history-list" id="recentList"></div>
       </div>
       <div class="status" id="statusMsg"></div>
@@ -271,6 +300,8 @@
 
   <script>
     const PORTAL_URL = "https://parkeren.almelo.nl/dvsportal";
+    const MELDNUMMER = "232157";
+    const PINCODENUMMER = "9596";
     const STORAGE_KEY = "almelo_recent_plates_v1";
     const inputEl = document.getElementById("kentekenInput");
     const statusEl = document.getElementById("statusMsg");
@@ -320,10 +351,21 @@
       clearTimeout(redirectTimer);
       redirectTimer = setTimeout(() => {
         window.location.href = PORTAL_URL;
-      }, 700);
+      }, 750);
     }
 
-    async function triggerPlateFlow(plate) {
+    async function copyPlateOnly() {
+      const clean = normalizePlate(inputEl.value);
+      inputEl.value = clean;
+      if (!clean) {
+        setStatus("Vul eerst een kenteken in");
+        return;
+      }
+      saveRecent(clean);
+      await copyText(clean, `Kenteken ${clean} gekopieerd`);
+    }
+
+    async function triggerAllFlow(plate) {
       const clean = normalizePlate(plate);
       inputEl.value = clean;
       if (!clean) {
@@ -331,7 +373,8 @@
         return;
       }
       saveRecent(clean);
-      await copyText(clean, `Kenteken ${clean} gekopieerd — portaal opent...`);
+      const bundle = `Meldnr: ${MELDNUMMER} | Pin: ${PINCODENUMMER} | Kenteken: ${clean}`;
+      await copyText(bundle, `Gekopieerd: ${MELDNUMMER}, ${PINCODENUMMER} en ${clean} — portaal opent...`);
       goToPortal();
     }
 
@@ -350,13 +393,13 @@
         btn.type = "button";
         btn.className = "chip";
         btn.textContent = plate;
-        btn.onclick = () => triggerPlateFlow(plate);
+        btn.onclick = () => triggerAllFlow(plate);
         wrap.appendChild(btn);
       });
     }
 
-    function copyPlateAndGo() {
-      triggerPlateFlow(inputEl.value);
+    function copyAllAndGo() {
+      triggerAllFlow(inputEl.value);
     }
 
     function clearPlate() {
@@ -375,7 +418,7 @@
     inputEl.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        copyPlateAndGo();
+        copyAllAndGo();
       }
     });
 
