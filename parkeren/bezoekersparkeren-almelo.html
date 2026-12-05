@@ -161,7 +161,13 @@
       padding: 9px 12px;
       margin-bottom: 10px;
       font-size: 0.9rem;
-      font-weight: 600;
+      font-weight: 700;
+    }
+
+    .saved-actions {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
     }
 
     .saved-banner button {
@@ -170,7 +176,7 @@
       background: #fff;
       color: var(--ok);
       border-radius: 7px;
-      padding: 4px 9px;
+      padding: 5px 9px;
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
@@ -299,7 +305,10 @@
       <div class="card-title">Kenteken bezoeker</div>
       <div class="saved-banner" id="savedBanner">
         <span id="savedBannerText">Vast kenteken: —</span>
-        <button type="button" onclick="clearPinnedPlate()">Verwijder vast</button>
+        <div class="saved-actions">
+          <button type="button" onclick="usePinnedPlate()">Gebruik</button>
+          <button type="button" onclick="clearPinnedPlate()">Wis vast</button>
+        </div>
       </div>
       <div class="plate-box">
         <div class="plate-eu">NL</div>
@@ -322,7 +331,7 @@
         <button class="btn btn-secondary" type="button" onclick="copyPlateOnly()">Alleen kenteken kopiëren</button>
       </div>
       <div id="recentSection" style="display:none; margin-top:12px;">
-        <div class="cred-label">Laatst gebruikt (tik om te kopiëren en te openen):</div>
+        <div class="cred-label">Laatst gebruikt (tik om te kiezen en te kopiëren):</div>
         <div class="history-list" id="recentList"></div>
       </div>
       <div class="status" id="statusMsg"></div>
@@ -342,11 +351,35 @@
     const PINCODENUMMER = "9596";
     const STORAGE_KEY = "almelo_recent_plates_v1";
     const PINNED_KEY = "almelo_pinned_plate_v1";
+
+    const memoryStore = {};
     const inputEl = document.getElementById("kentekenInput");
     const statusEl = document.getElementById("statusMsg");
     const bannerEl = document.getElementById("savedBanner");
     const bannerTextEl = document.getElementById("savedBannerText");
     let redirectTimer = null;
+
+    function readStore(key, fallback) {
+      try {
+        const val = window.localStorage.getItem(key);
+        if (val !== null) return val;
+      } catch {}
+      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : fallback;
+    }
+
+    function writeStore(key, val) {
+      memoryStore[key] = val;
+      try {
+        window.localStorage.setItem(key, val);
+      } catch {}
+    }
+
+    function removeStore(key) {
+      delete memoryStore[key];
+      try {
+        window.localStorage.removeItem(key);
+      } catch {}
+    }
 
     function setStatus(msg) {
       statusEl.textContent = msg;
@@ -358,105 +391,118 @@
         setStatus(okMsg);
         return true;
       } catch {
-        const ta = document.createElement("textarea");
-        ta.value = text;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        document.body.removeChild(ta);
-        setStatus(okMsg);
-        return true;
+        try {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.setAttribute("readonly", "");
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          setStatus(okMsg);
+          return true;
+        } catch {
+          setStatus("Kon klembord niet automatisch vullen — tekst staat klaar");
+          return false;
+        }
       }
     }
 
     function normalizePlate(raw) {
-      return raw.toUpperCase().replace(/[^A-Z0-9-]/g, "").trim();
+      return String(raw || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").trim();
     }
 
     function getPinnedPlate() {
-      try {
-        return normalizePlate(localStorage.getItem(PINNED_KEY) || "");
-      } catch {
-        return "";
-      }
+      return normalizePlate(readStore(PINNED_KEY, ""));
     }
 
     function updatePinnedUI() {
       const pinned = getPinnedPlate();
       if (pinned) {
-        bannerTextEl.textContent = `Vast kenteken actief: ${pinned}`;
+        bannerTextEl.textContent = `Vast kenteken: ${pinned}`;
         bannerEl.style.display = "flex";
       } else {
         bannerEl.style.display = "none";
       }
     }
 
+    function usePinnedPlate() {
+      const pinned = getPinnedPlate();
+      if (!pinned) {
+        setStatus("Geen vast kenteken opgeslagen");
+        return;
+      }
+      inputEl.value = pinned;
+      setStatus(`Vast kenteken ${pinned} geselecteerd`);
+    }
+
     function savePinnedPlate() {
       const clean = normalizePlate(inputEl.value || getPinnedPlate());
-      inputEl.value = clean;
       if (!clean) {
         setStatus("Vul eerst een kenteken in om vast te zetten");
         return;
       }
-      try {
-        localStorage.setItem(PINNED_KEY, clean);
-      } catch {}
+      inputEl.value = clean;
+      writeStore(PINNED_KEY, clean);
       saveRecent(clean);
       updatePinnedUI();
-      setStatus(`Vast kenteken ${clean} opgeslagen op dit apparaat`);
+      setStatus(`Vast kenteken ${clean} opgeslagen`);
     }
 
     function clearPinnedPlate() {
-      try {
-        localStorage.removeItem(PINNED_KEY);
-      } catch {}
+      removeStore(PINNED_KEY);
       updatePinnedUI();
-      setStatus("Vast kenteken verwijderd");
+      setStatus("Vast kenteken gewist");
     }
 
     function loadRecent() {
       try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+        const parsed = JSON.parse(readStore(STORAGE_KEY, "[]"));
+        return Array.isArray(parsed) ? parsed.map(normalizePlate).filter(Boolean) : [];
       } catch {
         return [];
       }
     }
 
     function saveRecent(plate) {
-      if (!plate) return;
-      const list = [plate, ...loadRecent().filter((p) => p !== plate)].slice(0, 5);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+      const clean = normalizePlate(plate);
+      if (!clean) return;
+      const list = [clean, ...loadRecent().filter((p) => p !== clean)].slice(0, 5);
+      writeStore(STORAGE_KEY, JSON.stringify(list));
       renderRecent();
     }
 
     function goToPortal() {
       clearTimeout(redirectTimer);
       redirectTimer = setTimeout(() => {
-        window.location.href = PORTAL_URL;
-      }, 750);
+        window.location.assign(PORTAL_URL);
+      }, 900);
     }
 
     async function copyPlateOnly() {
       const clean = normalizePlate(inputEl.value || getPinnedPlate());
-      inputEl.value = clean;
       if (!clean) {
         setStatus("Vul eerst een kenteken in");
         return;
       }
+      inputEl.value = clean;
       saveRecent(clean);
       await copyText(clean, `Kenteken ${clean} gekopieerd`);
     }
 
     async function triggerAllFlow(plate) {
-      const clean = normalizePlate(plate || getPinnedPlate());
-      inputEl.value = clean;
+      const clean = normalizePlate(plate || inputEl.value || getPinnedPlate());
       if (!clean) {
-        setStatus("Vul eerst een kenteken in of bewaar een vast kenteken");
+        setStatus("Kies of vul eerst een kenteken");
         return;
       }
+      inputEl.value = clean;
       saveRecent(clean);
       const bundle = `Meldnr: ${MELDNUMMER} | Pin: ${PINCODENUMMER} | Kenteken: ${clean}`;
-      await copyText(bundle, `Gekopieerd: ${MELDNUMMER}, ${PINCODENUMMER} en ${clean} — portaal opent...`);
+      await copyText(bundle, `Gekopieerd (${clean}) — portaal opent zo...`);
       goToPortal();
     }
 
