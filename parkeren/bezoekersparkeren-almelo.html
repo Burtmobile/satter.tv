@@ -20,7 +20,7 @@ button_card_templates:
         - height: 18vh
         - border-radius: 22px
         - padding: 16px 20px
-        - background: '[[[ return variables.bg ]]]'
+        - background: "[[[ return variables.bg ]]]"
         - border: 1px solid rgba(255,255,255,0.10)
         - box-shadow: none
         - margin: 3px
@@ -34,18 +34,18 @@ button_card_templates:
         - font-size: 3vh
         - font-weight: 600
         - letter-spacing: -0.01em
-        - color: '[[[ return variables.ink ]]]'
+        - color: "[[[ return variables.ink ]]]"
       label:
         - justify-self: start
         - font-size: 1.8vh
         - font-weight: 500
         - margin-top: 2px
-        - color: '[[[ return variables.ink ]]]'
+        - color: "[[[ return variables.ink ]]]"
       icon:
         - width: 8vh
         - align-self: end
         - justify-self: start
-        - color: '[[[ return variables.ink ]]]'
+        - color: "[[[ return variables.ink ]]]"
 
   # --- Lege tegel (nog niet ingevuld) -------------------------
   nav_tile_empty:
@@ -102,7 +102,7 @@ button_card_templates:
       card:
         - height: 9vh
         - border-radius: 14px
-        - background: '[[[ return variables.bg ]]]'
+        - background: "[[[ return variables.bg ]]]"
         - box-shadow: none
       grid:
         - grid-template-areas: '"i n"'
@@ -110,13 +110,13 @@ button_card_templates:
         - align-items: center
       icon:
         - width: 4.5vh
-        - color: '[[[ return variables.ink ]]]'
+        - color: "[[[ return variables.ink ]]]"
       name:
         - justify-self: start
         - margin-left: 12px
         - font-size: 2.6vh
         - font-weight: 600
-        - color: '[[[ return variables.ink ]]]'
+        - color: "[[[ return variables.ink ]]]"
 
 views:
 
@@ -349,20 +349,8 @@ views:
             variables:
               bg: "#b23a48"
               ink: "#ffffff"
-
       - type: markdown
         content: "Hier komt beveiliging. Voeg kaarten toe via Bewerken."
-      # Voorbeelden (haal # weg en pas entiteiten aan):
-      # - type: alarm-panel
-      #   entity: alarm_control_panel.huis
-      # - type: glance
-      #   title: Deuren en ramen
-      #   entities:
-      #     - binary_sensor.voordeur
-      #     - binary_sensor.achterdeur
-      # - type: picture-glance
-      #   camera_image: camera.voordeur
-      #   entities: []
 
   - title: HomeWizard
     path: homewizard
@@ -372,7 +360,6 @@ views:
     type: sections
     max_columns: 4
     sections:
-      # --- Kopbalk: Home + titel ---------------------------------
       - type: grid
         column_span: 4
         cards:
@@ -389,7 +376,6 @@ views:
                   ink: "#ffffff"
             grid_options:
               columns: full
-      # --- Nu ----------------------------------------------------
       - type: grid
         cards:
           - type: heading
@@ -403,11 +389,11 @@ views:
             needle: true
             segments:
               - from: -4000
-                color: '#43A047'
+                color: "#43A047"
               - from: 1000
-                color: '#FFA600'
+                color: "#FFA600"
               - from: 3000
-                color: '#DB4437'
+                color: "#DB4437"
             grid_options:
               columns: full
               rows: 4
@@ -423,7 +409,6 @@ views:
             icon: mdi:transmission-tower
             grid_options:
               columns: 6
-      # --- Vandaag -----------------------------------------------
       - type: grid
         cards:
           - type: heading
@@ -477,7 +462,6 @@ views:
                 name: Vermogen
             grid_options:
               columns: full
-      # --- Fases -------------------------------------------------
       - type: grid
         cards:
           - type: heading
@@ -534,7 +518,6 @@ views:
                 name: Spanning L3
             grid_options:
               columns: full
-      # --- Overzicht ---------------------------------------------
       - type: grid
         cards:
           - type: heading
@@ -577,15 +560,8 @@ views:
             variables:
               bg: "#7b5e8c"
               ink: "#ffffff"
-
       - type: markdown
         content: "Hier komt per kamer. Voeg kaarten toe via Bewerken."
-      # Voorbeeld per kamer (pas het gebied aan):
-      # - type: area
-      #   area: woonkamer
-      #   show_camera: false
-      # - type: area
-      #   area: keuken
 
   - title: Zonnepanelen
     path: zonnepanelen
@@ -595,7 +571,6 @@ views:
     type: sections
     max_columns: 4
     sections:
-      # --- Kopbalk: Home + titel ---------------------------------
       - type: grid
         column_span: 4
         cards:
@@ -612,7 +587,6 @@ views:
                   ink: "#2b2108"
             grid_options:
               columns: full
-      # --- Nu ----------------------------------------------------
       - type: grid
         cards:
           - type: heading
@@ -626,11 +600,11 @@ views:
             needle: true
             segments:
               - from: 0
-                color: '#FFA600'
+                color: "#FFA600"
               - from: 1500
-                color: '#C0CA33'
+                color: "#C0CA33"
               - from: 3000
-                color: '#43A047'
+                color: "#43A047"
             grid_options:
               columns: full
               rows: 4
@@ -640,7 +614,6 @@ views:
             icon: mdi:solar-panel-large
             grid_options:
               columns: 6
-      # --- Opbrengst ---------------------------------------------
       - type: grid
         cards:
           - type: heading
@@ -688,7 +661,6 @@ views:
                 name: Net (P1)
             grid_options:
               columns: full
-      # --- Strings -----------------------------------------------
       - type: grid
         cards:
           - type: heading
@@ -730,7 +702,6 @@ views:
                 name: Stroom B
             grid_options:
               columns: full
-      # --- Net en omvormer ---------------------------------------
       - type: grid
         cards:
           - type: heading
@@ -784,18 +755,8 @@ views:
             variables:
               bg: "#3f9d8a"
               ink: "#ffffff"
-
       - type: markdown
         content: "Hier komt sensors. Voeg kaarten toe via Bewerken."
-      # Voorbeeld (pas entiteiten aan):
-      # - type: glance
-      #   title: Temperatuur
-      #   entities:
-      #     - sensor.woonkamer_temperatuur
-      #     - sensor.slaapkamer_temperatuur
-      # - type: history-graph
-      #   entities:
-      #     - sensor.woonkamer_temperatuur
 
   - title: Vloerverwarming
     path: vloerverwarming
@@ -814,15 +775,8 @@ views:
             variables:
               bg: "#e8833a"
               ink: "#2b1405"
-
       - type: markdown
         content: "Hier komt vloerverwarming. Voeg kaarten toe via Bewerken."
-      # Voorbeeld (pas entiteit aan):
-      # - type: thermostat
-      #   entity: climate.vloerverwarming
-      # - type: history-graph
-      #   entities:
-      #     - climate.vloerverwarming
 
   - title: Agenda
     path: agenda
@@ -845,7 +799,7 @@ views:
         title: Deze week
         initial_view: listWeek
         entities:
-          - calendar.bert_satter   # pas aan naar jouw agenda-entiteit
+          - calendar.bert_satter
       - type: calendar
         title: Maand
         initial_view: dayGridMonth
@@ -869,7 +823,6 @@ views:
             variables:
               bg: "#5d8a3a"
               ink: "#ffffff"
-      # Zoekt automatisch alle sensoren van de Twente Milieu-integratie
       - type: markdown
         title: Eerstvolgende ophaaldag
         content: |
@@ -980,7 +933,6 @@ views:
             variables:
               bg: "#3a4458"
               ink: "#cfd6e4"
-
       - type: markdown
         content: "Deze pagina is nog leeg. Voeg kaarten toe via Bewerken."
 
@@ -1001,6 +953,5 @@ views:
             variables:
               bg: "#3a4458"
               ink: "#cfd6e4"
-
       - type: markdown
         content: "Deze pagina is nog leeg. Voeg kaarten toe via Bewerken."
