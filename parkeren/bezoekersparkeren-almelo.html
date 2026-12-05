@@ -1,561 +1,1006 @@
-<!DOCTYPE html>
-<html lang="nl">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-title" content="Visite Parkeren" />
-  <title>Bezoekersparkeren Almelo</title>
-  <style>
-    :root {
-      --bg: #f3f5f8;
-      --card: #ffffff;
-      --text: #18202c;
-      --muted: #5b6778;
-      --accent: #0f52ba;
-      --accent-hover: #0b3f8f;
-      --border: #dfe4ec;
-      --plate-yellow: #f7c600;
-      --plate-border: #1a1a1a;
-      --plate-blue: #003399;
-      --ok: #157347;
-    }
+# ============================================================
+#  Tablet-dashboard  |  Lenovo Android tablet, landscape
+#  Vereist: custom:button-card (HACS -> Frontend -> "button-card")
+#  Dashboard-URL hieronder: /dashboard-tablet   (zoek/vervang als jouw URL anders is)
+# ============================================================
+title: Thuis
 
-    * {
-      box-sizing: border-box;
-    }
+button_card_templates:
 
-    body {
-      margin: 0;
-      padding: 18px 14px 40px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.45;
-    }
+  # --- Grote tegel op het hoofdscherm -------------------------
+  nav_tile:
+    variables:
+      bg: "#2e86ab"
+      ink: "#ffffff"
+    show_icon: true
+    show_name: true
+    show_label: false
+    styles:
+      card:
+        - height: 18vh
+        - border-radius: 22px
+        - padding: 16px 20px
+        - background: '[[[ return variables.bg ]]]'
+        - border: 1px solid rgba(255,255,255,0.10)
+        - box-shadow: none
+        - margin: 3px
+      grid:
+        - grid-template-areas: '"n" "l" "i"'
+        - grid-template-rows: min-content min-content 1fr
+        - grid-template-columns: 1fr
+        - justify-items: start
+      name:
+        - justify-self: start
+        - font-size: 3vh
+        - font-weight: 600
+        - letter-spacing: -0.01em
+        - color: '[[[ return variables.ink ]]]'
+      label:
+        - justify-self: start
+        - font-size: 1.8vh
+        - font-weight: 500
+        - margin-top: 2px
+        - color: '[[[ return variables.ink ]]]'
+      icon:
+        - width: 8vh
+        - align-self: end
+        - justify-self: start
+        - color: '[[[ return variables.ink ]]]'
 
-    .wrap {
-      max-width: 480px;
-      margin: 0 auto;
-    }
+  # --- Lege tegel (nog niet ingevuld) -------------------------
+  nav_tile_empty:
+    template: nav_tile
+    variables:
+      bg: "transparent"
+      ink: "rgba(255,255,255,0.35)"
+    icon: mdi:plus
+    name: Vrij
+    styles:
+      card:
+        - border: 2px dashed rgba(255,255,255,0.18)
 
-    h1 {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-    }
+  # --- Home-knop bovenaan een subpagina -----------------------
+  nav_home:
+    icon: mdi:home
+    name: Home
+    show_icon: true
+    show_name: true
+    tap_action:
+      action: navigate
+      navigation_path: /dashboard-tablet/home
+    styles:
+      card:
+        - height: 9vh
+        - border-radius: 14px
+        - background: "#273248"
+        - border: 1px solid rgba(255,255,255,0.10)
+        - box-shadow: none
+      grid:
+        - grid-template-areas: '"i n"'
+        - grid-template-columns: min-content 1fr
+        - align-items: center
+      icon:
+        - width: 4.5vh
+        - color: "#e9eef7"
+      name:
+        - justify-self: start
+        - margin-left: 12px
+        - font-size: 2.6vh
+        - font-weight: 600
+        - color: "#e9eef7"
 
-    .subtitle {
-      margin: 0 0 14px;
-      color: var(--muted);
-      font-size: 0.92rem;
-    }
+  # --- Titelbalk van een subpagina (niet klikbaar) ------------
+  nav_title:
+    variables:
+      bg: "#2e86ab"
+      ink: "#ffffff"
+    show_icon: true
+    show_name: true
+    tap_action:
+      action: none
+    styles:
+      card:
+        - height: 9vh
+        - border-radius: 14px
+        - background: '[[[ return variables.bg ]]]'
+        - box-shadow: none
+      grid:
+        - grid-template-areas: '"i n"'
+        - grid-template-columns: min-content 1fr
+        - align-items: center
+      icon:
+        - width: 4.5vh
+        - color: '[[[ return variables.ink ]]]'
+      name:
+        - justify-self: start
+        - margin-left: 12px
+        - font-size: 2.6vh
+        - font-weight: 600
+        - color: '[[[ return variables.ink ]]]'
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 15px;
-      margin-bottom: 14px;
-      box-shadow: 0 2px 8px rgba(16, 24, 40, 0.04);
-    }
+views:
 
-    .card-title {
-      font-size: 0.82rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--muted);
-      margin: 0 0 10px;
-    }
+  # ==========================================================
+  #  HOOFDSCHERM: 4 x 4 knoppen
+  # ==========================================================
+  - title: Home
+    path: home
+    type: panel
+    background: "#171d29"
+    cards:
+      - type: grid
+        columns: 4
+        square: false
+        cards:
+          - type: custom:button-card
+            template: nav_tile
+            name: Beveiliging
+            icon: mdi:shield-home
+            variables:
+              bg: "#b23a48"
+              ink: "#ffffff"
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/beveiliging
+          - type: custom:button-card
+            template: nav_tile
+            name: HomeWizard
+            icon: mdi:home-lightning-bolt
+            variables:
+              bg: "#2e86ab"
+              ink: "#ffffff"
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/homewizard
+          - type: custom:button-card
+            template: nav_tile
+            name: Per kamer
+            icon: mdi:floor-plan
+            variables:
+              bg: "#7b5e8c"
+              ink: "#ffffff"
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/per-kamer
+          - type: custom:button-card
+            template: nav_tile
+            name: Zonnepanelen
+            icon: mdi:solar-power-variant
+            variables:
+              bg: "#e0a526"
+              ink: "#2b2108"
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/zonnepanelen
+          - type: custom:button-card
+            template: nav_tile
+            name: Sensors
+            icon: mdi:thermometer-lines
+            variables:
+              bg: "#3f9d8a"
+              ink: "#ffffff"
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/sensors
+          - type: custom:button-card
+            template: nav_tile
+            name: Vloerverwarming
+            icon: mdi:heating-coil
+            variables:
+              bg: "#e8833a"
+              ink: "#2b1405"
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/vloerverwarming
+          - type: custom:button-card
+            template: nav_tile
+            name: Agenda
+            icon: mdi:calendar-month
+            variables:
+              bg: "#3d8fd1"
+              ink: "#ffffff"
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/agenda
+          - type: custom:button-card
+            template: nav_tile
+            name: Welke ton?
+            icon: mdi:trash-can-outline
+            variables:
+              bg: "#5d8a3a"
+              ink: "#ffffff"
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/afval
+          - type: custom:button-card
+            template: nav_tile
+            name: Radio 538
+            icon: mdi:radio
+            label: "Tik: aan · houd: uit"
+            show_label: true
+            variables:
+              bg: "#d6456b"
+              ink: "#ffffff"
+            tap_action:
+              action: call-service
+              service: media_player.play_media
+              target:
+                entity_id: media_player.nest_speakers
+              data:
+                media_content_type: music
+                media_content_id: "https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO538.mp3"
+            hold_action:
+              action: call-service
+              service: media_player.media_stop
+              target:
+                entity_id: media_player.nest_speakers
+          - type: custom:button-card
+            template: nav_tile
+            name: Video kijken
+            icon: mdi:movie-open-play
+            label: "Infuse op Apple TV"
+            show_label: true
+            variables:
+              bg: "#7a2e5c"
+              ink: "#ffffff"
+            tap_action:
+              action: call-service
+              service: media_player.select_source
+              target:
+                entity_id: media_player.apple_tv
+              data:
+                source: Infuse
+          - type: custom:button-card
+            template: nav_tile
+            name: Live tv
+            icon: mdi:television-play
+            label: Gratis zenders
+            show_label: true
+            variables:
+              bg: "#2d3a8c"
+              ink: "#ffffff"
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/live-tv
+          - type: custom:button-card
+            template: nav_tile
+            name: Keuken rolluik
+            icon: mdi:window-shutter-open
+            label: "Tik: open · houd: dicht"
+            show_label: true
+            variables:
+              bg: "#62758d"
+              ink: "#ffffff"
+            tap_action:
+              action: call-service
+              service: cover.open_cover
+              target:
+                entity_id: cover.keuken_rolluik
+            hold_action:
+              action: call-service
+              service: cover.close_cover
+              target:
+                entity_id: cover.keuken_rolluik
+          - type: custom:button-card
+            template: nav_tile
+            name: Rolluiken boven achter
+            icon: mdi:window-shutter-open
+            label: "Tik: open · houd: dicht"
+            show_label: true
+            variables:
+              bg: "#7d6a58"
+              ink: "#ffffff"
+            tap_action:
+              action: call-service
+              service: cover.open_cover
+              target:
+                entity_id:
+                  - cover.rolluik_boven_achter_1
+                  - cover.rolluik_boven_achter_2
+            hold_action:
+              action: call-service
+              service: cover.close_cover
+              target:
+                entity_id:
+                  - cover.rolluik_boven_achter_1
+                  - cover.rolluik_boven_achter_2
+          - type: custom:button-card
+            template: nav_tile
+            name: Google zoeken
+            icon: mdi:magnify
+            label: "Opent google.nl"
+            show_label: true
+            variables:
+              bg: "#e9edf3"
+              ink: "#1b2233"
+            tap_action:
+              action: url
+              url_path: https://www.google.nl
+          - type: custom:button-card
+            template: nav_tile_empty
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/vrij-15
+          - type: custom:button-card
+            template: nav_tile_empty
+            tap_action:
+              action: navigate
+              navigation_path: /dashboard-tablet/vrij-16
 
-    .cred-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 10px;
-    }
+  # ==========================================================
+  #  SUBPAGINA'S (verborgen in de tabbalk, alleen via de tegels)
+  #  Pijltje linksboven in de kop = terug naar Home
+  # ==========================================================
 
-    .cred-box {
-      background: #f7f9fc;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
+  - title: Beveiliging
+    path: beveiliging
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            template: nav_home
+          - type: custom:button-card
+            template: nav_title
+            name: Beveiliging
+            icon: mdi:shield-home
+            variables:
+              bg: "#b23a48"
+              ink: "#ffffff"
 
-    .cred-label {
-      font-size: 0.8rem;
-      color: var(--muted);
-      margin-bottom: 2px;
-    }
+      - type: markdown
+        content: "Hier komt beveiliging. Voeg kaarten toe via Bewerken."
+      # Voorbeelden (haal # weg en pas entiteiten aan):
+      # - type: alarm-panel
+      #   entity: alarm_control_panel.huis
+      # - type: glance
+      #   title: Deuren en ramen
+      #   entities:
+      #     - binary_sensor.voordeur
+      #     - binary_sensor.achterdeur
+      # - type: picture-glance
+      #   camera_image: camera.voordeur
+      #   entities: []
 
-    .cred-val {
-      font-size: 1.35rem;
-      font-weight: 800;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: 0.03em;
-      margin-bottom: 8px;
-    }
+  - title: HomeWizard
+    path: homewizard
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    type: sections
+    max_columns: 4
+    sections:
+      # --- Kopbalk: Home + titel ---------------------------------
+      - type: grid
+        column_span: 4
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: custom:button-card
+                template: nav_home
+              - type: custom:button-card
+                template: nav_title
+                name: HomeWizard
+                icon: mdi:home-lightning-bolt
+                variables:
+                  bg: "#2e86ab"
+                  ink: "#ffffff"
+            grid_options:
+              columns: full
+      # --- Nu ----------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Nu
+            icon: mdi:flash
+          - type: gauge
+            entity: sensor.gang_beneden_p1_meter_vermogen
+            name: Huidig vermogen
+            min: -4000
+            max: 8000
+            needle: true
+            segments:
+              - from: -4000
+                color: '#43A047'
+              - from: 1000
+                color: '#FFA600'
+              - from: 3000
+                color: '#DB4437'
+            grid_options:
+              columns: full
+              rows: 4
+          - type: tile
+            entity: sensor.gang_beneden_p1_meter_tarief
+            name: Tarief
+            icon: mdi:cash-clock
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.gang_beneden_p1_meter_vermogen
+            name: Verbruik / teruglevering
+            icon: mdi:transmission-tower
+            grid_options:
+              columns: 6
+      # --- Vandaag -----------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Vandaag
+            icon: mdi:calendar-today
+          - type: statistic
+            entity: sensor.gang_beneden_p1_meter_energie_import
+            name: Verbruikt
+            period:
+              calendar:
+                period: day
+            stat_type: change
+            icon: mdi:transmission-tower-import
+            grid_options:
+              columns: 6
+          - type: statistic
+            entity: sensor.gang_beneden_p1_meter_energie_export
+            name: Teruggeleverd
+            period:
+              calendar:
+                period: day
+            stat_type: change
+            icon: mdi:transmission-tower-export
+            grid_options:
+              columns: 6
+          - type: statistic
+            entity: sensor.gang_beneden_gas_meter_gas
+            name: Gas
+            period:
+              calendar:
+                period: day
+            stat_type: change
+            icon: mdi:fire
+            grid_options:
+              columns: 6
+          - type: statistic
+            entity: sensor.gang_beneden_p1_meter_energie_import
+            name: Verbruikt deze maand
+            period:
+              calendar:
+                period: month
+            stat_type: change
+            icon: mdi:calendar-month
+            grid_options:
+              columns: 6
+          - type: history-graph
+            title: Vermogen laatste 24 uur
+            hours_to_show: 24
+            entities:
+              - entity: sensor.gang_beneden_p1_meter_vermogen
+                name: Vermogen
+            grid_options:
+              columns: full
+      # --- Fases -------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Fases
+            icon: mdi:sine-wave
+          - type: gauge
+            entity: sensor.gang_beneden_p1_meter_vermogen_fase_1
+            name: L1
+            min: 0
+            max: 25
+            severity:
+              green: 0
+              yellow: 16
+              red: 21
+            grid_options:
+              columns: 4
+          - type: gauge
+            entity: sensor.gang_beneden_p1_meter_vermogen_fase_2
+            name: L2
+            min: 0
+            max: 25
+            severity:
+              green: 0
+              yellow: 16
+              red: 21
+            grid_options:
+              columns: 4
+          - type: gauge
+            entity: sensor.gang_beneden_p1_meter_vermogen_fase_3
+            name: L3
+            min: 0
+            max: 25
+            severity:
+              green: 0
+              yellow: 16
+              red: 21
+            grid_options:
+              columns: 4
+          - type: entities
+            title: Vermogen en spanning per fase
+            entities:
+              - entity: sensor.gang_beneden_p1_meter_vermogen_fase_1
+                name: Vermogen L1
+              - entity: sensor.gang_beneden_p1_meter_vermogen_fase_2
+                name: Vermogen L2
+              - entity: sensor.gang_beneden_p1_meter_vermogen_fase_3
+                name: Vermogen L3
+              - type: divider
+              - entity: sensor.p1_meter_stroom_fase_1
+                name: Spanning L1
+              - entity: sensor.p1_meter_stroom_fase_2
+                name: Spanning L2
+              - entity: sensor.p1_meter_stroom_fase_3
+                name: Spanning L3
+            grid_options:
+              columns: full
+      # --- Overzicht ---------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Overzicht
+            icon: mdi:chart-sankey
+          - type: energy-distribution
+            link_dashboard: true
+            grid_options:
+              columns: full
+          - type: entities
+            title: Meterstanden
+            entities:
+              - entity: sensor.gang_beneden_p1_meter_energie_import
+                name: Verbruik totaal
+              - entity: sensor.gang_beneden_p1_meter_energie_import_tarief_1
+                name: Verbruik dal
+              - entity: sensor.gang_beneden_p1_meter_energie_import_tarief_2
+                name: Verbruik normaal
+              - entity: sensor.gang_beneden_p1_meter_energie_export
+                name: Teruglevering totaal
+              - entity: sensor.gang_beneden_gas_meter_gas
+                name: Gas totaal
+            grid_options:
+              columns: full
 
-    .btn {
-      appearance: none;
-      border: none;
-      border-radius: 10px;
-      padding: 11px 14px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      background: var(--accent);
-      color: #fff;
-      transition: background 0.15s ease, transform 0.05s ease;
-    }
+  - title: Per kamer
+    path: per-kamer
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            template: nav_home
+          - type: custom:button-card
+            template: nav_title
+            name: Per kamer
+            icon: mdi:floor-plan
+            variables:
+              bg: "#7b5e8c"
+              ink: "#ffffff"
 
-    .btn:hover {
-      background: var(--accent-hover);
-    }
+      - type: markdown
+        content: "Hier komt per kamer. Voeg kaarten toe via Bewerken."
+      # Voorbeeld per kamer (pas het gebied aan):
+      # - type: area
+      #   area: woonkamer
+      #   show_camera: false
+      # - type: area
+      #   area: keuken
 
-    .btn:active {
-      transform: scale(0.99);
-    }
+  - title: Zonnepanelen
+    path: zonnepanelen
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    type: sections
+    max_columns: 4
+    sections:
+      # --- Kopbalk: Home + titel ---------------------------------
+      - type: grid
+        column_span: 4
+        cards:
+          - type: horizontal-stack
+            cards:
+              - type: custom:button-card
+                template: nav_home
+              - type: custom:button-card
+                template: nav_title
+                name: Zonnepanelen
+                icon: mdi:solar-power-variant
+                variables:
+                  bg: "#e0a526"
+                  ink: "#2b2108"
+            grid_options:
+              columns: full
+      # --- Nu ----------------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Nu
+            icon: mdi:white-balance-sunny
+          - type: gauge
+            entity: sensor.garage_sn_3010419688_pv_power
+            name: Opwek
+            min: 0
+            max: 5000
+            needle: true
+            segments:
+              - from: 0
+                color: '#FFA600'
+              - from: 1500
+                color: '#C0CA33'
+              - from: 3000
+                color: '#43A047'
+            grid_options:
+              columns: full
+              rows: 4
+          - type: tile
+            entity: sensor.garage_sn_3010419688_status
+            name: Status
+            icon: mdi:solar-panel-large
+            grid_options:
+              columns: 6
+      # --- Opbrengst ---------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Opbrengst
+            icon: mdi:calendar-today
+          - type: tile
+            entity: sensor.garage_sn_3010419688_daily_yield
+            name: Vandaag
+            icon: mdi:solar-power
+            grid_options:
+              columns: 6
+          - type: statistic
+            entity: sensor.garage_sn_3010419688_total_yield
+            name: Deze maand
+            period:
+              calendar:
+                period: month
+            stat_type: change
+            icon: mdi:calendar-month
+            grid_options:
+              columns: 6
+          - type: statistic
+            entity: sensor.garage_sn_3010419688_total_yield
+            name: Dit jaar
+            period:
+              calendar:
+                period: year
+            stat_type: change
+            icon: mdi:calendar
+            grid_options:
+              columns: 6
+          - type: tile
+            entity: sensor.garage_sn_3010419688_total_yield
+            name: Totaal
+            icon: mdi:counter
+            grid_options:
+              columns: 6
+          - type: history-graph
+            title: Opwek en netvermogen, laatste 24 uur
+            hours_to_show: 24
+            entities:
+              - entity: sensor.garage_sn_3010419688_pv_power
+                name: Opwek
+              - entity: sensor.gang_beneden_p1_meter_vermogen
+                name: Net (P1)
+            grid_options:
+              columns: full
+      # --- Strings -----------------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Strings
+            icon: mdi:solar-panel
+          - type: gauge
+            entity: sensor.garage_sn_3010419688_pv_power_a
+            name: String A
+            min: 0
+            max: 3000
+            severity:
+              green: 1500
+              yellow: 500
+              red: 0
+            grid_options:
+              columns: 6
+          - type: gauge
+            entity: sensor.garage_sn_3010419688_pv_power_b
+            name: String B
+            min: 0
+            max: 3000
+            severity:
+              green: 1500
+              yellow: 500
+              red: 0
+            grid_options:
+              columns: 6
+          - type: entities
+            title: Spanning en stroom per string
+            entities:
+              - entity: sensor.garage_sn_3010419688_pv_power_a
+                name: Spanning A
+              - entity: sensor.garage_sn_3010419688_pv_current_a
+                name: Stroom A
+              - type: divider
+              - entity: sensor.garage_sn_3010419688_pv_power_b
+                name: Spanning B
+              - entity: sensor.garage_sn_3010419688_pv_current_b
+                name: Stroom B
+            grid_options:
+              columns: full
+      # --- Net en omvormer ---------------------------------------
+      - type: grid
+        cards:
+          - type: heading
+            heading: Net en omvormer
+            icon: mdi:sine-wave
+          - type: energy-solar-graph
+            title: Opwek per uur (Energie-dashboard)
+            grid_options:
+              columns: full
+          - type: entities
+            title: Netzijde omvormer
+            entities:
+              - entity: sensor.garage_sn_3010419688_grid_power
+                name: Vermogen naar net
+              - entity: sensor.garage_sn_3010419688_frequency
+                name: Frequentie
+              - type: divider
+              - entity: sensor.garage_sn_3010419688_voltage_l1
+                name: Spanning L1
+              - entity: sensor.garage_sn_3010419688_voltage_l2
+                name: Spanning L2
+              - entity: sensor.garage_sn_3010419688_voltage_l3
+                name: Spanning L3
+              - type: divider
+              - entity: sensor.garage_sn_3010419688_current_l1
+                name: Stroom L1
+              - entity: sensor.garage_sn_3010419688_current_l2
+                name: Stroom L2
+              - entity: sensor.garage_sn_3010419688_current_l3
+                name: Stroom L3
+              - type: divider
+              - entity: sensor.garage_sn_3010419688_operating_status
+                name: Bedrijfsstatus
+            grid_options:
+              columns: full
 
-    .btn-sm {
-      padding: 6px 10px;
-      font-size: 0.82rem;
-      border-radius: 8px;
-      background: #e8effa;
-      color: var(--accent);
-      width: 100%;
-    }
+  - title: Sensors
+    path: sensors
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            template: nav_home
+          - type: custom:button-card
+            template: nav_title
+            name: Sensors
+            icon: mdi:thermometer-lines
+            variables:
+              bg: "#3f9d8a"
+              ink: "#ffffff"
 
-    .btn-sm:hover {
-      background: #d8e5f8;
-    }
+      - type: markdown
+        content: "Hier komt sensors. Voeg kaarten toe via Bewerken."
+      # Voorbeeld (pas entiteiten aan):
+      # - type: glance
+      #   title: Temperatuur
+      #   entities:
+      #     - sensor.woonkamer_temperatuur
+      #     - sensor.slaapkamer_temperatuur
+      # - type: history-graph
+      #   entities:
+      #     - sensor.woonkamer_temperatuur
 
-    .btn-secondary {
-      background: #eef2f7;
-      color: var(--text);
-      width: 100%;
-    }
+  - title: Vloerverwarming
+    path: vloerverwarming
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            template: nav_home
+          - type: custom:button-card
+            template: nav_title
+            name: Vloerverwarming
+            icon: mdi:heating-coil
+            variables:
+              bg: "#e8833a"
+              ink: "#2b1405"
 
-    .btn-secondary:hover {
-      background: #e1e7f0;
-    }
+      - type: markdown
+        content: "Hier komt vloerverwarming. Voeg kaarten toe via Bewerken."
+      # Voorbeeld (pas entiteit aan):
+      # - type: thermostat
+      #   entity: climate.vloerverwarming
+      # - type: history-graph
+      #   entities:
+      #     - climate.vloerverwarming
 
-    .btn-full {
-      width: 100%;
-      padding: 14px 16px;
-      font-size: 1.05rem;
-      text-align: center;
-      text-decoration: none;
-      display: block;
-    }
+  - title: Agenda
+    path: agenda
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            template: nav_home
+          - type: custom:button-card
+            template: nav_title
+            name: Agenda Bert Satter
+            icon: mdi:calendar-month
+            variables:
+              bg: "#3d8fd1"
+              ink: "#ffffff"
+      - type: calendar
+        title: Deze week
+        initial_view: listWeek
+        entities:
+          - calendar.bert_satter   # pas aan naar jouw agenda-entiteit
+      - type: calendar
+        title: Maand
+        initial_view: dayGridMonth
+        entities:
+          - calendar.bert_satter
 
-    .saved-banner {
-      display: none;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: #eef6f0;
-      border: 1px solid #c3e2cb;
-      color: var(--ok);
-      border-radius: 10px;
-      padding: 9px 12px;
-      margin-bottom: 10px;
-      font-size: 0.9rem;
-      font-weight: 700;
-    }
+  - title: Welke ton?
+    path: afval
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            template: nav_home
+          - type: custom:button-card
+            template: nav_title
+            name: Welke ton aan de weg?
+            icon: mdi:trash-can-outline
+            variables:
+              bg: "#5d8a3a"
+              ink: "#ffffff"
+      # Zoekt automatisch alle sensoren van de Twente Milieu-integratie
+      - type: markdown
+        title: Eerstvolgende ophaaldag
+        content: |
+          {% set items = states.sensor
+             | selectattr('entity_id', 'search', 'twente_milieu')
+             | rejectattr('state', 'in', ['unknown', 'unavailable'])
+             | sort(attribute='state') | list %}
+          {% if items | length > 0 %}
+          {% set eerst = items[0].state %}
+          {% set dagen = (as_datetime(eerst).date() - now().date()).days %}
+          ## {{ 'Vandaag' if dagen == 0 else 'Morgen' if dagen == 1 else 'Over ' ~ dagen ~ ' dagen' }} ({{ as_datetime(eerst).strftime('%d-%m-%Y') }})
+          {% for i in items if i.state == eerst %}
+          - **{{ i.name | replace('Twente Milieu ', '') }}**
+          {% endfor %}
 
-    .saved-actions {
-      display: flex;
-      gap: 6px;
-      flex-shrink: 0;
-    }
+          ---
+          {% for i in items %}
+          - {{ i.name | replace('Twente Milieu ', '') }}: {{ as_datetime(i.state).strftime('%d-%m-%Y') }}
+          {% endfor %}
+          {% else %}
+          Geen Twente Milieu-sensoren gevonden. Controleer de integratie.
+          {% endif %}
 
-    .saved-banner button {
-      appearance: none;
-      border: 1px solid #9ecfa9;
-      background: #fff;
-      color: var(--ok);
-      border-radius: 7px;
-      padding: 5px 9px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      cursor: pointer;
-    }
+  - title: Live tv
+    path: live-tv
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            template: nav_home
+          - type: custom:button-card
+            template: nav_title
+            name: Live tv (gratis zenders)
+            icon: mdi:television-play
+            variables:
+              bg: "#2d3a8c"
+              ink: "#ffffff"
+      - type: grid
+        columns: 3
+        square: false
+        cards:
+          - type: custom:button-card
+            template: nav_tile
+            name: NPO
+            icon: mdi:television-play
+            label: Start op Apple TV
+            show_label: true
+            variables:
+              bg: "#d9480f"
+              ink: "#ffffff"
+            tap_action:
+              action: call-service
+              service: media_player.select_source
+              target:
+                entity_id: media_player.apple_tv
+              data:
+                source: NPO
+          - type: custom:button-card
+            template: nav_tile
+            name: RTL Play
+            icon: mdi:television-classic
+            label: Start op Apple TV
+            show_label: true
+            variables:
+              bg: "#1971c2"
+              ink: "#ffffff"
+            tap_action:
+              action: call-service
+              service: media_player.select_source
+              target:
+                entity_id: media_player.apple_tv
+              data:
+                source: RTL Play
+          - type: custom:button-card
+            template: nav_tile
+            name: Kijk
+            icon: mdi:television-guide
+            label: Start op Apple TV
+            show_label: true
+            variables:
+              bg: "#6741d9"
+              ink: "#ffffff"
+            tap_action:
+              action: call-service
+              service: media_player.select_source
+              target:
+                entity_id: media_player.apple_tv
+              data:
+                source: Kijk
 
-    .plate-box {
-      display: flex;
-      align-items: stretch;
-      background: var(--plate-yellow);
-      border: 2.5px solid var(--plate-border);
-      border-radius: 9px;
-      overflow: hidden;
-      margin-bottom: 12px;
-    }
+  - title: Vrij (15)
+    path: vrij-15
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            template: nav_home
+          - type: custom:button-card
+            template: nav_title
+            name: Vrij (15)
+            icon: mdi:plus
+            variables:
+              bg: "#3a4458"
+              ink: "#cfd6e4"
 
-    .plate-eu {
-      background: var(--plate-blue);
-      color: #fff;
-      width: 34px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: flex-end;
-      padding-bottom: 6px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      flex-shrink: 0;
-    }
+      - type: markdown
+        content: "Deze pagina is nog leeg. Voeg kaarten toe via Bewerken."
 
-    .plate-input {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: var(--plate-border);
-      font-size: 1.5rem;
-      font-weight: 800;
-      text-align: center;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      padding: 10px 12px;
-      outline: none;
-    }
+  - title: Vrij (16)
+    path: vrij-16
+    subview: true
+    back_path: /dashboard-tablet/home
+    background: "#171d29"
+    cards:
+      - type: horizontal-stack
+        cards:
+          - type: custom:button-card
+            template: nav_home
+          - type: custom:button-card
+            template: nav_title
+            name: Vrij (16)
+            icon: mdi:plus
+            variables:
+              bg: "#3a4458"
+              ink: "#cfd6e4"
 
-    .plate-actions {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 8px;
-    }
-
-    .plate-actions .btn {
-      flex: 1;
-    }
-
-    .plate-actions .btn-clear {
-      flex: 0 0 auto;
-      background: #eef2f7;
-      color: var(--text);
-    }
-
-    .plate-actions .btn-clear:hover {
-      background: #e1e7f0;
-    }
-
-    .secondary-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .status {
-      min-height: 20px;
-      margin-top: 10px;
-      font-size: 0.88rem;
-      color: var(--ok);
-      font-weight: 600;
-    }
-
-    .history-list {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .chip {
-      background: #f0f2f6;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 6px 10px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      cursor: pointer;
-      color: var(--text);
-    }
-
-    .chip:hover {
-      background: #e4e8f0;
-    }
-  </style>
-</head>
-<body>
-  <div class="wrap">
-    <h1>Bezoekersparkeren Almelo</h1>
-    <p class="subtitle">Meldnummer, pincode en opgeslagen kenteken in één keer paraat.</p>
-
-    <div class="card">
-      <div class="card-title">Inloggegevens Almelo</div>
-      <div class="cred-grid">
-        <div class="cred-box">
-          <div class="cred-label">Meldnummer</div>
-          <div class="cred-val" id="meldnummer">232157</div>
-          <button class="btn btn-sm" type="button" onclick="copyText('232157', 'Meldnummer 232157 gekopieerd')">Kopieer nr.</button>
-        </div>
-        <div class="cred-box">
-          <div class="cred-label">Pincode</div>
-          <div class="cred-val" id="pincode">9596</div>
-          <button class="btn btn-sm" type="button" onclick="copyText('9596', 'Pincode 9596 gekopieerd')">Kopieer pin</button>
-        </div>
-      </div>
-      <button class="btn btn-secondary" type="button" onclick="copyText('Meldnr: 232157 | Pin: 9596', 'Meldnummer en pincode gekopieerd')">
-        Kopieer meldnummer &amp; pincode
-      </button>
-    </div>
-
-    <div class="card">
-      <div class="card-title">Kenteken bezoeker</div>
-      <div class="saved-banner" id="savedBanner">
-        <span id="savedBannerText">Vast kenteken: —</span>
-        <div class="saved-actions">
-          <button type="button" onclick="usePinnedPlate()">Gebruik</button>
-          <button type="button" onclick="clearPinnedPlate()">Wis vast</button>
-        </div>
-      </div>
-      <div class="plate-box">
-        <div class="plate-eu">NL</div>
-        <input
-          id="kentekenInput"
-          class="plate-input"
-          type="text"
-          placeholder="AB-123-C"
-          autocomplete="off"
-          autocapitalize="characters"
-          spellcheck="false"
-        />
-      </div>
-      <div class="plate-actions">
-        <button class="btn" type="button" onclick="copyAllAndGo()">Kopieer alles &amp; open portaal</button>
-        <button class="btn btn-clear" type="button" onclick="clearPlate()">Wissen</button>
-      </div>
-      <div class="secondary-row">
-        <button class="btn btn-secondary" type="button" onclick="savePinnedPlate()">Bewaar als vast kenteken</button>
-        <button class="btn btn-secondary" type="button" onclick="copyPlateOnly()">Alleen kenteken kopiëren</button>
-      </div>
-      <div id="recentSection" style="display:none; margin-top:12px;">
-        <div class="cred-label">Laatst gebruikt (tik om te kiezen en te kopiëren):</div>
-        <div class="history-list" id="recentList"></div>
-      </div>
-      <div class="status" id="statusMsg"></div>
-    </div>
-
-    <a
-      class="btn btn-full"
-      href="https://parkeren.almelo.nl/dvsportal"
-    >
-      Alleen portaal openen
-    </a>
-  </div>
-
-  <script>
-    const PORTAL_URL = "https://parkeren.almelo.nl/dvsportal";
-    const MELDNUMMER = "232157";
-    const PINCODENUMMER = "9596";
-    const STORAGE_KEY = "almelo_recent_plates_v1";
-    const PINNED_KEY = "almelo_pinned_plate_v1";
-
-    const memoryStore = {};
-    const inputEl = document.getElementById("kentekenInput");
-    const statusEl = document.getElementById("statusMsg");
-    const bannerEl = document.getElementById("savedBanner");
-    const bannerTextEl = document.getElementById("savedBannerText");
-    let redirectTimer = null;
-
-    function readStore(key, fallback) {
-      try {
-        const val = window.localStorage.getItem(key);
-        if (val !== null) return val;
-      } catch {}
-      return Object.prototype.hasOwnProperty.call(memoryStore, key) ? memoryStore[key] : fallback;
-    }
-
-    function writeStore(key, val) {
-      memoryStore[key] = val;
-      try {
-        window.localStorage.setItem(key, val);
-      } catch {}
-    }
-
-    function removeStore(key) {
-      delete memoryStore[key];
-      try {
-        window.localStorage.removeItem(key);
-      } catch {}
-    }
-
-    function setStatus(msg) {
-      statusEl.textContent = msg;
-    }
-
-    async function copyText(text, okMsg) {
-      try {
-        await navigator.clipboard.writeText(text);
-        setStatus(okMsg);
-        return true;
-      } catch {
-        try {
-          const ta = document.createElement("textarea");
-          ta.value = text;
-          ta.setAttribute("readonly", "");
-          ta.style.position = "fixed";
-          ta.style.opacity = "0";
-          document.body.appendChild(ta);
-          ta.focus();
-          ta.select();
-          document.execCommand("copy");
-          document.body.removeChild(ta);
-          setStatus(okMsg);
-          return true;
-        } catch {
-          setStatus("Kon klembord niet automatisch vullen — tekst staat klaar");
-          return false;
-        }
-      }
-    }
-
-    function normalizePlate(raw) {
-      return String(raw || "").toUpperCase().replace(/[^A-Z0-9-]/g, "").trim();
-    }
-
-    function getPinnedPlate() {
-      return normalizePlate(readStore(PINNED_KEY, ""));
-    }
-
-    function updatePinnedUI() {
-      const pinned = getPinnedPlate();
-      if (pinned) {
-        bannerTextEl.textContent = `Vast kenteken: ${pinned}`;
-        bannerEl.style.display = "flex";
-      } else {
-        bannerEl.style.display = "none";
-      }
-    }
-
-    function usePinnedPlate() {
-      const pinned = getPinnedPlate();
-      if (!pinned) {
-        setStatus("Geen vast kenteken opgeslagen");
-        return;
-      }
-      inputEl.value = pinned;
-      setStatus(`Vast kenteken ${pinned} geselecteerd`);
-    }
-
-    function savePinnedPlate() {
-      const clean = normalizePlate(inputEl.value || getPinnedPlate());
-      if (!clean) {
-        setStatus("Vul eerst een kenteken in om vast te zetten");
-        return;
-      }
-      inputEl.value = clean;
-      writeStore(PINNED_KEY, clean);
-      saveRecent(clean);
-      updatePinnedUI();
-      setStatus(`Vast kenteken ${clean} opgeslagen`);
-    }
-
-    function clearPinnedPlate() {
-      removeStore(PINNED_KEY);
-      updatePinnedUI();
-      setStatus("Vast kenteken gewist");
-    }
-
-    function loadRecent() {
-      try {
-        const parsed = JSON.parse(readStore(STORAGE_KEY, "[]"));
-        return Array.isArray(parsed) ? parsed.map(normalizePlate).filter(Boolean) : [];
-      } catch {
-        return [];
-      }
-    }
-
-    function saveRecent(plate) {
-      const clean = normalizePlate(plate);
-      if (!clean) return;
-      const list = [clean, ...loadRecent().filter((p) => p !== clean)].slice(0, 5);
-      writeStore(STORAGE_KEY, JSON.stringify(list));
-      renderRecent();
-    }
-
-    function goToPortal() {
-      clearTimeout(redirectTimer);
-      redirectTimer = setTimeout(() => {
-        window.location.assign(PORTAL_URL);
-      }, 900);
-    }
-
-    async function copyPlateOnly() {
-      const clean = normalizePlate(inputEl.value || getPinnedPlate());
-      if (!clean) {
-        setStatus("Vul eerst een kenteken in");
-        return;
-      }
-      inputEl.value = clean;
-      saveRecent(clean);
-      await copyText(clean, `Kenteken ${clean} gekopieerd`);
-    }
-
-    async function triggerAllFlow(plate) {
-      const clean = normalizePlate(plate || inputEl.value || getPinnedPlate());
-      if (!clean) {
-        setStatus("Kies of vul eerst een kenteken");
-        return;
-      }
-      inputEl.value = clean;
-      saveRecent(clean);
-      const bundle = `Meldnr: ${MELDNUMMER} | Pin: ${PINCODENUMMER} | Kenteken: ${clean}`;
-      await copyText(bundle, `Gekopieerd (${clean}) — portaal opent zo...`);
-      goToPortal();
-    }
-
-    function renderRecent() {
-      const list = loadRecent();
-      const sec = document.getElementById("recentSection");
-      const wrap = document.getElementById("recentList");
-      wrap.innerHTML = "";
-      if (!list.length) {
-        sec.style.display = "none";
-        return;
-      }
-      sec.style.display = "block";
-      list.forEach((plate) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "chip";
-        btn.textContent = plate;
-        btn.onclick = () => triggerAllFlow(plate);
-        wrap.appendChild(btn);
-      });
-    }
-
-    function copyAllAndGo() {
-      triggerAllFlow(inputEl.value);
-    }
-
-    function clearPlate() {
-      clearTimeout(redirectTimer);
-      inputEl.value = "";
-      inputEl.focus();
-      setStatus("");
-    }
-
-    inputEl.addEventListener("input", () => {
-      const pos = inputEl.selectionStart;
-      inputEl.value = inputEl.value.toUpperCase();
-      if (pos !== null) inputEl.setSelectionRange(pos, pos);
-    });
-
-    inputEl.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        copyAllAndGo();
-      }
-    });
-
-    const initialPinned = getPinnedPlate();
-    if (initialPinned) {
-      inputEl.value = initialPinned;
-    }
-    updatePinnedUI();
-    renderRecent();
-  </script>
-</body>
-</html>
+      - type: markdown
+        content: "Deze pagina is nog leeg. Voeg kaarten toe via Bewerken."
