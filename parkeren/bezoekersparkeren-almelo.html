@@ -149,6 +149,33 @@
       display: block;
     }
 
+    .saved-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #eef6f0;
+      border: 1px solid #c3e2cb;
+      color: var(--ok);
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    .saved-banner button {
+      appearance: none;
+      border: 1px solid #9ecfa9;
+      background: #fff;
+      color: var(--ok);
+      border-radius: 7px;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     .plate-box {
       display: flex;
       align-items: stretch;
@@ -207,6 +234,12 @@
       background: #e1e7f0;
     }
 
+    .secondary-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
     .status {
       min-height: 20px;
       margin-top: 10px;
@@ -241,7 +274,7 @@
 <body>
   <div class="wrap">
     <h1>Bezoekersparkeren Almelo</h1>
-    <p class="subtitle">Meldnummer, pincode en kenteken in één keer paraat en doorsturen.</p>
+    <p class="subtitle">Meldnummer, pincode en opgeslagen kenteken in één keer paraat.</p>
 
     <div class="card">
       <div class="card-title">Inloggegevens Almelo</div>
@@ -264,6 +297,10 @@
 
     <div class="card">
       <div class="card-title">Kenteken bezoeker</div>
+      <div class="saved-banner" id="savedBanner">
+        <span id="savedBannerText">Vast kenteken: —</span>
+        <button type="button" onclick="clearPinnedPlate()">Verwijder vast</button>
+      </div>
       <div class="plate-box">
         <div class="plate-eu">NL</div>
         <input
@@ -280,11 +317,12 @@
         <button class="btn" type="button" onclick="copyAllAndGo()">Kopieer alles &amp; open portaal</button>
         <button class="btn btn-clear" type="button" onclick="clearPlate()">Wissen</button>
       </div>
-      <button class="btn btn-secondary" type="button" onclick="copyPlateOnly()">
-        Alleen kenteken kopiëren
-      </button>
+      <div class="secondary-row">
+        <button class="btn btn-secondary" type="button" onclick="savePinnedPlate()">Bewaar als vast kenteken</button>
+        <button class="btn btn-secondary" type="button" onclick="copyPlateOnly()">Alleen kenteken kopiëren</button>
+      </div>
       <div id="recentSection" style="display:none; margin-top:12px;">
-        <div class="cred-label">Laatst gebruikt (tik om alles te kopiëren en te openen):</div>
+        <div class="cred-label">Laatst gebruikt (tik om te kopiëren en te openen):</div>
         <div class="history-list" id="recentList"></div>
       </div>
       <div class="status" id="statusMsg"></div>
@@ -303,8 +341,11 @@
     const MELDNUMMER = "232157";
     const PINCODENUMMER = "9596";
     const STORAGE_KEY = "almelo_recent_plates_v1";
+    const PINNED_KEY = "almelo_pinned_plate_v1";
     const inputEl = document.getElementById("kentekenInput");
     const statusEl = document.getElementById("statusMsg");
+    const bannerEl = document.getElementById("savedBanner");
+    const bannerTextEl = document.getElementById("savedBannerText");
     let redirectTimer = null;
 
     function setStatus(msg) {
@@ -332,6 +373,47 @@
       return raw.toUpperCase().replace(/[^A-Z0-9-]/g, "").trim();
     }
 
+    function getPinnedPlate() {
+      try {
+        return normalizePlate(localStorage.getItem(PINNED_KEY) || "");
+      } catch {
+        return "";
+      }
+    }
+
+    function updatePinnedUI() {
+      const pinned = getPinnedPlate();
+      if (pinned) {
+        bannerTextEl.textContent = `Vast kenteken actief: ${pinned}`;
+        bannerEl.style.display = "flex";
+      } else {
+        bannerEl.style.display = "none";
+      }
+    }
+
+    function savePinnedPlate() {
+      const clean = normalizePlate(inputEl.value || getPinnedPlate());
+      inputEl.value = clean;
+      if (!clean) {
+        setStatus("Vul eerst een kenteken in om vast te zetten");
+        return;
+      }
+      try {
+        localStorage.setItem(PINNED_KEY, clean);
+      } catch {}
+      saveRecent(clean);
+      updatePinnedUI();
+      setStatus(`Vast kenteken ${clean} opgeslagen op dit apparaat`);
+    }
+
+    function clearPinnedPlate() {
+      try {
+        localStorage.removeItem(PINNED_KEY);
+      } catch {}
+      updatePinnedUI();
+      setStatus("Vast kenteken verwijderd");
+    }
+
     function loadRecent() {
       try {
         return JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
@@ -355,7 +437,7 @@
     }
 
     async function copyPlateOnly() {
-      const clean = normalizePlate(inputEl.value);
+      const clean = normalizePlate(inputEl.value || getPinnedPlate());
       inputEl.value = clean;
       if (!clean) {
         setStatus("Vul eerst een kenteken in");
@@ -366,10 +448,10 @@
     }
 
     async function triggerAllFlow(plate) {
-      const clean = normalizePlate(plate);
+      const clean = normalizePlate(plate || getPinnedPlate());
       inputEl.value = clean;
       if (!clean) {
-        setStatus("Vul eerst een kenteken in");
+        setStatus("Vul eerst een kenteken in of bewaar een vast kenteken");
         return;
       }
       saveRecent(clean);
@@ -422,6 +504,11 @@
       }
     });
 
+    const initialPinned = getPinnedPlate();
+    if (initialPinned) {
+      inputEl.value = initialPinned;
+    }
+    updatePinnedUI();
     renderRecent();
   </script>
 </body>
